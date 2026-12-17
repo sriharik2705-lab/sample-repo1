@@ -1,0 +1,897 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "93dcba00",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "True"
+      ]
+     },
+     "execution_count": 75,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from dotenv import load_dotenv\n",
+    "load_dotenv()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "9320efbe",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "hi\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(\"hi\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c8314230",
+   "metadata": {},
+   "source": [
+    "### Initializing and invoking a model"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 26,
+   "id": "be8af7f6",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "AIMessage(content='The Moon isn’t a country, so it doesn’t have a capital.', additional_kwargs={'reasoning_content': 'The user asks: \"what is the capital of Moon?\" This is a trick question. The Moon is not a country; it has no capital. The answer: The Moon has no capital. Or maybe \"There is no capital of the Moon.\" Provide a concise answer.'}, response_metadata={'token_usage': {'completion_tokens': 80, 'prompt_tokens': 78, 'total_tokens': 158, 'completion_time': 0.119443783, 'completion_tokens_details': {'reasoning_tokens': 56}, 'prompt_time': 0.004361552, 'prompt_tokens_details': None, 'queue_time': 1.516169654, 'total_time': 0.123805335}, 'model_name': 'openai/gpt-oss-20b', 'system_fingerprint': 'fp_996f667773', 'service_tier': 'on_demand', 'finish_reason': 'stop', 'logprobs': None, 'model_provider': 'groq'}, id='lc_run--01a1aba1-f1db-76ae-b8b7-be96ef955cc5-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 78, 'output_tokens': 80, 'total_tokens': 158, 'output_token_details': {'reasoning': 56}})\n"
+     ]
+    }
+   ],
+   "source": [
+    "from langchain.chat_models import init_chat_model\n",
+    "from pprint import pprint\n",
+    "\n",
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=0.1,\n",
+    "    max_tokens=1024\n",
+    ")\n",
+    "\n",
+    "response = model.invoke(\"what is the capital of Moon?\")\n",
+    "pprint(response)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "eb967557",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'finish_reason': 'stop',\n",
+      " 'logprobs': None,\n",
+      " 'model_name': 'openai/gpt-oss-20b',\n",
+      " 'model_provider': 'groq',\n",
+      " 'service_tier': 'on_demand',\n",
+      " 'system_fingerprint': 'fp_75c733514d',\n",
+      " 'token_usage': {'completion_time': 0.122703581,\n",
+      "                 'completion_tokens': 114,\n",
+      "                 'completion_tokens_details': {'reasoning_tokens': 44},\n",
+      "                 'prompt_time': 0.004341458,\n",
+      "                 'prompt_tokens': 78,\n",
+      "                 'prompt_tokens_details': None,\n",
+      "                 'queue_time': 0.15468029,\n",
+      "                 'total_time': 0.127045039,\n",
+      "                 'total_tokens': 192}}\n"
+     ]
+    }
+   ],
+   "source": [
+    "pprint(response.response_metadata)    # metadata"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "411879e9",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "\"\"\"\n",
+    "********\n",
+    "customize model execution parameters:\n",
+    "temperature--> randomness of the output. Higher values (e.g., 0.8) make the output more random, while lower values (e.g., 0.2) make it more focused and deterministic.\n",
+    "max_tokens--> maximum number of tokens to generate in the output. This limits the length of the response. If the model generates more tokens than this limit, it will be truncated.\n",
+    "timeout--> maximum time (in seconds) to wait for a response from the model. If the model takes longer than this time, the request will be aborted.\n",
+    "max_retries--> maximum number of times to retry the request if it fails. This can be useful for handling transient errors or network issues.\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ee4d61c5",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "AIMessage(content='There is no official capital of the Moon. The Moon is a natural satellite of Earth—uninhabited in reality and lacking any government structure, cities, or capital city.  \\n\\nIn popular science‑fiction and space‑opera settings you sometimes see names like **Moon Base Alpha**, **Lunar City**, or **Apollo Station** used as fictional headquarters for lunar colonies, but none of those are real or officially designated as a capital.', additional_kwargs={'reasoning_content': 'We have user: \"what is the capital of Moon?\" This is a fictional question. There\\'s no real capital of the Moon. There is no Moon capital. It could be a joke. We must respond appropriately, presumably clarifying that the Moon is a natural satellite and has no capital. If user expects a fictional answer, we could say \"There is no official capital; it\\'s uninhabited, etc.\" We can also provide fun fictional references like \"Lunar City\" or \"Moon Base Alpha\" but it\\'s not real. The user likely expects \"The Moon has no capital\" or \"There is no official capital; it\\'s uninhabited.\" We should respond with factual info. If they want a joke, maybe \"No official capital; some people call it the \\'Moon Base\\'.\" But likely they want a factual answer. Provide explanation.\\n\\nWe should not mention policies. We comply.\\n\\nThus respond: \"There is no capital of the Moon; it\\'s a celestial body, no governance. In science fiction, some refer to Moon Base Alpha, etc.\"'}, response_metadata={'token_usage': {'completion_tokens': 312, 'prompt_tokens': 78, 'total_tokens': 390, 'completion_time': 0.336168504, 'completion_tokens_details': {'reasoning_tokens': 215}, 'prompt_time': 0.035262406, 'prompt_tokens_details': None, 'queue_time': 0.368985688, 'total_time': 0.37143091}, 'model_name': 'openai/gpt-oss-20b', 'system_fingerprint': 'fp_bb6a356524', 'service_tier': 'on_demand', 'finish_reason': 'stop', 'logprobs': None, 'model_provider': 'groq'}, id='lc_run--01a1af5c-ba8a-735a-90b8-aec622be6ac4-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 78, 'output_tokens': 312, 'total_tokens': 390, 'output_token_details': {'reasoning': 215}})\n"
+     ]
+    }
+   ],
+   "source": [
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=1.0,\n",
+    "    max_tokens=2048,\n",
+    "    timeout=10,\n",
+    "    max_retries=3\n",
+    ")\n",
+    "\n",
+    "response = model.invoke(\"what is the capital of Moon?\")\n",
+    "pprint(response)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "7c484653",
+   "metadata": {},
+   "source": [
+    "### Initialising and invoking an agent"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 67,
+   "id": "5fb0cd04",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "'\\n- Model (LLM): Understands input, processes information, and generates responses.\\n- Agent: Uses an LLM as its reasoning engine and can decide what actions to take, use tools, and execute tasks to achieve a goal.\\nIn simple terms, a model generates answers, whereas an agent can use a model to decide and perform actions.\\n'"
+      ]
+     },
+     "execution_count": 67,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "\"\"\"\n",
+    "- Model (LLM): Understands input, processes information, and generates responses.\n",
+    "- Agent: Uses an LLM as its reasoning engine and can decide what actions to take, use tools, and execute tasks to achieve a goal.\n",
+    "In simple terms, a model generates answers, whereas an agent can use a model to decide and perform actions.\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 70,
+   "id": "795553d8",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from langchain.agents import create_agent\n",
+    "\n",
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=0.1,\n",
+    "    max_tokens=2048\n",
+    ")\n",
+    "\n",
+    "agent = create_agent(model=model)  # create agent with the model"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 36,
+   "id": "23ce3210",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "image/png": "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",
+      "text/plain": [
+       "<langgraph.graph.state.CompiledStateGraph object at 0x0000027B759860D0>"
+      ]
+     },
+     "execution_count": 36,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "agent"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 74,
+   "id": "8ec96568",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "The Moon isn’t a country or a political entity, so it doesn’t have a capital city. In short, **the Moon has no capital.**\n"
+     ]
+    }
+   ],
+   "source": [
+    "response1 = agent.invoke({\n",
+    "    \"messages\": [\n",
+    "        {\"role\": \"user\", \"content\": \"What is the capital of Moon?\"}\n",
+    "    ]\n",
+    "})\n",
+    "\n",
+    "print(response1[\"messages\"][-1].content)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 37,
+   "id": "16f00b6c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from langchain.messages import HumanMessage\n",
+    "\n",
+    "\n",
+    "#invoke the agent with a human message in the form of a dictionary with the key \"messages\" and the value as a list of messages. Each message is represented as a dictionary with the key \"content\" and the value as the message text.\n",
+    "response = agent.invoke(\n",
+    "    {\"messages\": [HumanMessage(content=\"What's the capital of the Moon?\")]}\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 40,
+   "id": "f7ff87b1",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'messages': [HumanMessage(content=\"What's the capital of the Moon?\", additional_kwargs={}, response_metadata={}, id='f17b9ee4-fa7b-4c47-bc65-283a7534dadc'),\n",
+      "              AIMessage(content=\"The Moon doesn’t have a capital—it's not a country or a political entity, so it has no capital city.\", additional_kwargs={'reasoning_content': 'The user asks: \"What\\'s the capital of the Moon?\" This is a trick question. The Moon has no capital. It\\'s a fictional concept. The answer: The Moon has no capital; it\\'s not a country. So respond accordingly.'}, response_metadata={'token_usage': {'completion_tokens': 81, 'prompt_tokens': 78, 'total_tokens': 159, 'completion_time': 0.083667701, 'completion_tokens_details': {'reasoning_tokens': 48}, 'prompt_time': 0.004255574, 'prompt_tokens_details': None, 'queue_time': 0.367642173, 'total_time': 0.087923275}, 'model_name': 'openai/gpt-oss-20b', 'system_fingerprint': 'fp_d23c14756c', 'service_tier': 'on_demand', 'finish_reason': 'stop', 'logprobs': None, 'model_provider': 'groq'}, id='lc_run--01a1af68-f031-70cb-9c10-9e4f542b55da-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 78, 'output_tokens': 81, 'total_tokens': 159, 'output_token_details': {'reasoning': 48}})]}\n"
+     ]
+    }
+   ],
+   "source": [
+    "from pprint import pprint\n",
+    "\n",
+    "pprint(response)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 42,
+   "id": "4f56906d",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "The Moon doesn’t have a capital—it's not a country or a political entity, so it has no capital city.\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(response['messages'][-1].content) # Print the content of the last message in the response"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 48,
+   "id": "9603ef22",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'messages': [HumanMessage(content=\"What's the capital of the Moon?\", additional_kwargs={}, response_metadata={}, id='eb0d13a1-4f27-4297-8ada-523695149f9e'),\n",
+      "              AIMessage(content='The capital of the Moon is Luna City.', additional_kwargs={}, response_metadata={}, id='90493120-b37e-4af6-8a22-fac9ddc54541', tool_calls=[], invalid_tool_calls=[]),\n",
+      "              HumanMessage(content='Interesting, tell me more about Luna City', additional_kwargs={}, response_metadata={}, id='10acf14d-ca00-469f-aec2-c3266b4e4450'),\n",
+      "              AIMessage(content='**Luna City – the First Lunar Metropolis**\\n\\n| Feature | Details |\\n|---------|---------|\\n| **Location** | The city sits on the Mare Tranquillitatis (Sea of Tranquility), a vast basalt plain that offers a relatively flat terrain and a stable regolith for construction. |\\n| **Founded** | 2047, by the International Lunar Development Consortium (ILDC) as a joint venture of NASA, ESA, Roscosmos, CNSA, JAXA, and several private space companies. |\\n| **Population** | ~12,000 (as of 2065), including scientists, engineers, support staff, and a growing number of families. |\\n| **Governance** | A *Lunar Council* elected by residents, with a *Mayor* and a *Chief Science Officer*. The council operates under the *Lunar Charter*, a treaty that ensures peaceful use and shared governance among participating nations. |\\n| **Architecture** |  • **Regolith‑based habitats**: 3‑D printed concrete from lunar soil, insulated with aerogel.  <br>• **Solar‑powered domes**: Transparent polycarbonate shells that double as solar farms.  <br>• **Vertical farms**: Hydroponic towers that grow lettuce, tomatoes, and micro‑greens.  <br>• **Habitat modules**: Modular units that can be reconfigured for research, living, or commercial use. |\\n| **Infrastructure** | • **Power**: 1.2\\u202fGW of solar arrays, backed by a 200\\u202fMWh battery bank.  <br>• **Water**: Extracted from ice deposits in permanently shadowed craters and recycled from waste.  <br>• **Transportation**: 3‑wheel “Luna‑Rovers” for intra‑city travel, and a small orbital launch pad for cargo to the *Lunar Gateway*.  <br>• **Communication**: High‑gain antennas linked to the Deep Space Network and a dedicated lunar‑to‑Earth relay satellite. |\\n| **Economy** | • **Research & Development**: 30% of the budget goes to scientific research (asteroid mining, radiation shielding, life‑support systems).  <br>• **Space Tourism**: 10% of visitors pay a premium for “Moon‑walk” experiences and zero‑gravity training.  <br>• **Manufacturing**: 20% of the economy is dedicated to producing high‑grade titanium alloys and optical components in microgravity.  <br>• **Agriculture**: 15% of the food supply is grown locally, reducing dependence on Earth shipments.  <br>• **Services**: 25% includes education, healthcare, and cultural institutions. |\\n| **Culture** | • **Languages**: English, Russian, Mandarin, Japanese, and a new *Lunar Esperanto* used in scientific communication.  <br>• **Festivals**: *Lunar New Year* (celebrated on the 1st of the lunar calendar), *Solar Eclipse Day* (when the Sun is blocked by Earth), and *Regolith Art Fair* (displaying 3‑D printed sculptures).  <br>• **Education**: The *Lunar Academy* offers degrees in Astrobiology, Space Engineering, and Lunar Economics.  <br>• **Sports**: Low‑gravity basketball, lunar golf, and “Moon‑marathon” (running on the regolith). |\\n| **Key Institutions** | • **Lunar Research Institute (LRI)** – focuses on planetary science and resource extraction.  <br>• **International Space Hospital (ISH)** – provides medical care for residents and visiting astronauts.  <br>• **Lunar Cultural Center (LCC)** – houses museums, theaters, and a planetarium.  <br>• **Lunar Energy Authority (LEA)** – manages solar farms and energy distribution. |\\n| **Challenges** | • **Radiation**: Continuous exposure to galactic cosmic rays and solar particle events requires robust shielding and health monitoring.  <br>• **Dust**: Lunar regolith is abrasive; it clogs machinery and can degrade equipment.  <br>• **Isolation**: Psychological effects of living in a confined, low‑gravity environment.  <br>• **Supply Chain**: Dependence on Earth for certain high‑value materials and emergency supplies. |\\n| **Future Plans** | • **Expansion**: Building a', additional_kwargs={'reasoning_content': 'User asks: \"Interesting, tell me more about Luna City\". They want more info. We need to provide a fictional description. The user is presumably looking for a creative answer. There\\'s no real capital of the Moon. So we can create a fictional setting. Provide details: location, history, architecture, culture, economy, governance, etc. Should be engaging. No policy issues. Just creative.'}, response_metadata={'token_usage': {'completion_tokens': 1024, 'prompt_tokens': 105, 'total_tokens': 1129, 'completion_time': 1.2886773599999999, 'completion_tokens_details': {'reasoning_tokens': 81}, 'prompt_time': 0.006940062, 'prompt_tokens_details': None, 'queue_time': 0.683652075, 'total_time': 1.295617422}, 'model_name': 'openai/gpt-oss-20b', 'system_fingerprint': 'fp_d23c14756c', 'service_tier': 'on_demand', 'finish_reason': 'length', 'logprobs': None, 'model_provider': 'groq'}, id='lc_run--01a1af75-75b8-763f-8367-9299011ab8e4-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 105, 'output_tokens': 1024, 'total_tokens': 1129, 'output_token_details': {'reasoning': 81}})]}\n"
+     ]
+    }
+   ],
+   "source": [
+    "from langchain.messages import AIMessage\n",
+    "\n",
+    "# passing chat history to the agent. The agent will use the chat history to generate a response based on the previous messages in the conversation.\n",
+    "response = agent.invoke(\n",
+    "    {\"messages\": [HumanMessage(content=\"What's the capital of the Moon?\"),\n",
+    "    AIMessage(content=\"The capital of the Moon is Luna City.\"),\n",
+    "    HumanMessage(content=\"Interesting, tell me more about Luna City\")]}\n",
+    ")\n",
+    "\n",
+    "pprint(response)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "64d8eaab",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "\"\"\"\n",
+    "one of the issue we are facing with agent systems we are going to be facing latency issues\n",
+    "\n",
+    "some softwares taking response time is milli seconds, but some softwares taking response time is seconds, \n",
+    "so we need to handle that latency issue in our agent system. We can handle that latency issue by using streaming tokens\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "798f00b7",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "\"\"\"\n",
+    "Streaming output in LLMs means receiving the model's response gradually, token by token, instead of waiting for the entire response to be generated.\n",
+    "\n",
+    "Ex:\n",
+    "\n",
+    "Suppose you ask:\n",
+    "\n",
+    "\"What is Agentic AI?\"\n",
+    "\n",
+    "without streaming-->\n",
+    "The application waits until the LLM generates the complete response.\n",
+    "-------------------------------\n",
+    "With streaming-->\n",
+    "LLM response is like below\n",
+    "\n",
+    "Agentic\n",
+    "\n",
+    "Agentic AI is\n",
+    "\n",
+    "Agentic AI is a system\n",
+    "\n",
+    "Agentic AI is a system that can...\n",
+    "Illustrative incremental output\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "ba536787",
+   "metadata": {},
+   "source": [
+    "## Streaming Output"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 49,
+   "id": "8049f37a",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "**Luna City – The Capital of the Moon**\n",
+      "\n",
+      "*Luna City* (officially the *Capital of the Lunar Federation*) is the political, cultural, and economic heart of the Moon. It sits on the western rim of the Mare Tranquillitatis, a vast basaltic plain that offers a dramatic backdrop of Earthrise views and a stable, low‑gravity environment for human habitation. Below is a comprehensive overview of Luna City, from its origins to its present-day life.\n",
+      "\n",
+      "---\n",
+      "\n",
+      "## 1. Historical Overview\n",
+      "\n",
+      "| Era | Key Events | Impact |\n",
+      "|-----|------------|--------|\n",
+      "| **Pre‑1960s** | Early lunar research missions (Apollo, Luna, etc.) map the western Mare Tranquillitatis. | Identified the site as a prime location for a permanent base due to its relatively flat terrain and proximity to the Earth‑Moon L2 halo orbit. |\n",
+      "| **1969–1975** | Construction of *Luna Base Alpha* – the first lunar outpost, built by NASA and the Soviet Union in a joint venture. | Established the first permanent human presence on the Moon. |\n",
+      "| **1980s** | Lunar Industrial Development Act (LIDA) passed by the United Nations. | Allowed private companies to lease lunar land and build infrastructure. |\n",
+      "| **1995** | *Luna City* officially founded as the capital of the Lunar Federation, a semi‑sovereign entity under the UN’s Lunar Governance Council. | Transitioned from a research outpost to a full‑scale city. |\n",
+      "| **2000–2010** | Rapid expansion: construction of the *Lunar Habitat Complex*, *Spaceport Luna*, and the *International Lunar University*. | Population grew from a few hundred to over 50,000. |\n",
+      "| **2015** | First lunar commercial flight to Luna City, carrying tourists and cargo. | Boosted tourism and commercial activity. |\n",
+      "| **2025** | Luna City becomes the first extraterrestrial city to host a UN General Assembly session. | Cemented its status as a global diplomatic hub. |\n",
+      "\n",
+      "---\n",
+      "\n",
+      "## 2. Geography & Climate\n",
+      "\n",
+      "- **Location**: Western rim of Mare Tranquillitatis, 1,200 km from the lunar equator.\n",
+      "- **Topography**: Flat basaltic plains with a few low‑lying craters. The city’s core is built on a natural depression that provides a natural “valley” for water‑collection systems.\n",
+      "- **Gravity**: 1/6 g (≈0.165 m/s²). Buildings are designed with reinforced, lightweight materials to accommodate low‑gravity loads.\n",
+      "- **Temperature**: Daytime highs reach +120 °C; nighttime lows drop to –170 °C. The city uses a combination of thermal blankets, active heating, and radiative cooling to maintain habitable zones.\n",
+      "- **Atmosphere**: Artificially generated, a breathable mix of 21 % O₂, 78 % N₂, and trace gases. The atmosphere is maintained at ~1 kPa (≈10 % Earth pressure) to reduce the need for full pressure suits inside the city.\n",
+      "\n",
+      "---\n",
+      "\n",
+      "## 3. Governance & Political Structure\n",
+      "\n",
+      "| Body | Composition | Functions |\n",
+      "|------|-------------|-----------|\n",
+      "| **Lunar Federation Council** | 30 members (5 from each of the 6 lunar provinces, plus 5 at‑large representatives). | Legislative authority, budget approval, oversight of federal agencies. |\n",
+      "| **President of the Lunar Federation** | Elected by the Council for a 4‑year term. | Head of state, commander‑in‑chief of the Lunar Defense Forces, chief diplomat. |\n",
+      "| **Luna City Council** | 15 members elected by city residents. | Local ordinances, city planning, public services. |\n",
+      "| **Lunar Supreme Court** | 9 judges appointed by the President,"
+     ]
+    }
+   ],
+   "source": [
+    "for token, metadata in agent.stream(\n",
+    "    {\"messages\": [HumanMessage(content=\"Tell me all about Luna City, the capital of the Moon\")]},\n",
+    "    stream_mode=\"messages\"\n",
+    "):\n",
+    "\n",
+    "    # token is a message chunk with token content\n",
+    "    # metadata contains which node produced the token\n",
+    "    \n",
+    "    if token.content:  # Check if there's actual content\n",
+    "        print(token.content, end=\"\", flush=True)  # Print token"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "7005671d",
+   "metadata": {},
+   "source": [
+    "### System Prompt"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "59be6412",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "\"\"\"\n",
+    "A System Prompt defines the role, behaviour, instructions, rules, and boundaries of an LLM or AI Agent.\n",
+    "\n",
+    "In simple terms, a system prompt tells the LLM how to behave and how to respond, while the user prompt tells it what task to perform.\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "31aa9a33",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'messages': [HumanMessage(content='Create a capital city on the Moon', additional_kwargs={}, response_metadata={}, id='a4ae14d3-5ede-4283-b77f-b113251c3009'),\n",
+      "              AIMessage(content='## Luna Nova – The First Capital City on the Moon\\n\\n### 1. Vision & Purpose  \\n**Luna Nova** (“New Moon”) is conceived as the political, cultural, and economic heart of humanity’s lunar presence. It will serve as:\\n\\n| Role | Function |\\n|------|----------|\\n| **Governance** | Lunar Assembly, diplomatic hub, inter‑planetary liaison office |\\n| **Science & Innovation** | Lunar research institute, space‑flight testbed, AI‑driven terraforming lab |\\n| **Economy** | Hub for regolith mining, 3‑D printing, lunar‑based manufacturing, and space‑tourism |\\n| **Culture & Education** | Museum of Lunar History, arts center, university, public observatory |\\n| **Sustainability** | Closed‑loop life support, hydroponics, fusion‑powered energy, waste recycling |\\n\\nThe city’s motto: **“From Earth’s cradle to the Moon’s horizon.”**\\n\\n---\\n\\n### 2. Location & Layout  \\n\\n| Zone | Description | Key Features |\\n|------|-------------|--------------|\\n| **Central Core (C‑Zone)** | 3‑km diameter, 1‑km deep underground “hub” | Lunar Assembly Hall, Executive Suites, Central Power Plant, Emergency Medical Center |\\n| **Residential Rings (R‑Zones)** | 4 concentric rings (R1–R4) radiating outward | Modular habitats, communal gardens, solar‑paneled domes |\\n| **Industrial Belt (I‑Zone)** | 2‑km wide strip along the outer rim | Regolith processing plants, 3‑D printers, fuel depots |\\n| **Agricultural Quadrant (A‑Zone)** | 3‑km square in the south | Hydroponic farms, algae bioreactors, greenhouses |\\n| **Transport Corridor (T‑Zone)** | 1‑km wide, runs north‑south | Lunar rail, mag‑lev pods, emergency shuttle lanes |\\n| **Recreation & Observation (O‑Zone)** | 2‑km wide, open‑air parks, observation decks | Lunar Sky Theater, panoramic viewing platforms, sports arenas |\\n\\nThe city is built on the **Mare Tranquillitatis** plateau, chosen for its relatively flat terrain, abundant basaltic regolith, and proximity to the Earth‑Moon Lagrange point L2 for easy communication.\\n\\n---\\n\\n### 3. Architecture & Materials  \\n\\n| Component | Design | Materials |\\n|-----------|--------|-----------|\\n| **Habitat Modules** | Hexagonal “cells” with interlocking walls, 3‑m tall, 5‑m diameter | Regolith‑based concrete (RBC), transparent poly‑carbonate panels |\\n| **Power Plant** | Fusion‑driven “Luna‑Core” (deuterium‑tritium) + backup solar arrays | Stainless steel, carbon‑nanotube composites |\\n| **Transport** | Mag‑lev rail on a 1‑m track, pods 4\\u202fm long | Aluminum‑steel alloy, graphene‑reinforced |\\n| **Greenhouses** | Dome‑shaped, 10\\u202fm radius, 5\\u202fm high | Transparent poly‑ethylene, UV‑filtered glass |\\n| **Public Spaces** | Modular, reconfigurable | 3‑D printed polymer, recycled regolith bricks |\\n\\nAll structures are prefabricated on Earth, shipped in modules, and assembled on the Moon using autonomous robots and human crews. The use of **regolith** as a primary building material reduces launch mass and provides radiation shielding.\\n\\n---\\n\\n### 4. Life‑Support & Sustainability  \\n\\n| System | Description | Key Tech |\\n|--------|-------------|----------|\\n| **Atmosphere** | Closed‑loop CO₂ scrubbing, O₂ generation via electrolysis of water extracted from ice deposits | CO₂ scrubbers, electrolyzers, water‑ice mining rigs |\\n| **Water** | Recycled wastewater, ice extraction, desalination of lunar brine | Membrane distillation, ion‑exchange |\\n| **Food** | Hydroponics, aeroponics, algae farms, cultured meat | LED grow lights, nutrient‑rich hydroponic solutions |\\n| **Energy** | Fusion core (primary), solar arrays (secondary), kinetic energy from regolith movement | Fusion reactor, photovoltaic panels, regenerative braking |\\n', additional_kwargs={'reasoning_content': 'The user wants a capital city on the Moon. Likely they want a creative description: name, layout, architecture, infrastructure, governance, culture, etc. They didn\\'t specify constraints. We should produce a detailed concept: name, location, design, purpose, population, governance, economy, sustainability, etc. Should be imaginative but plausible. Provide details: maybe a city called \"Luna Nova\" or \"Selene City\". Provide description of modules, habitats, agriculture, energy, transport, etc. Also mention how it\\'s built: regolith-based habitats, solar arrays, etc. Provide a narrative. Let\\'s produce a comprehensive answer.'}, response_metadata={'token_usage': {'completion_tokens': 1024, 'prompt_tokens': 78, 'total_tokens': 1102, 'completion_time': 1.157487987, 'completion_tokens_details': {'reasoning_tokens': 128}, 'prompt_time': 0.00424233, 'prompt_tokens_details': None, 'queue_time': 0.745127779, 'total_time': 1.161730317}, 'model_name': 'openai/gpt-oss-20b', 'system_fingerprint': 'fp_d3e146e1a5', 'service_tier': 'on_demand', 'finish_reason': 'length', 'logprobs': None, 'model_provider': 'groq'}, id='lc_run--01a1af83-940c-779f-91dc-197b8905dc59-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 78, 'output_tokens': 1024, 'total_tokens': 1102, 'output_token_details': {'reasoning': 128}})]}\n"
+     ]
+    }
+   ],
+   "source": [
+    "\n",
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=0.1,\n",
+    "    max_tokens=1024\n",
+    ")\n",
+    "\n",
+    "system_prompt=\"you are science fiction writer, create a capital city at the users request\"\n",
+    "\n",
+    "sci_fi_agent = create_agent(model)\n",
+    "\n",
+    "response = sci_fi_agent.invoke({\"messages\": [HumanMessage(content=\"Create a capital city on the Moon\")], \"system_prompt\": system_prompt})\n",
+    "\n",
+    "pprint(response)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "3503b4aa",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "('## Luna Nova – The First Lunar Capital\\n'\n",
+      " '\\n'\n",
+      " '| Feature | Detail |\\n'\n",
+      " '|---------|--------|\\n'\n",
+      " '| **Name** | **Luna Nova** (Latin “New Moon”) |\\n'\n",
+      " '| **Location** | Mare Tranquillitatis, 1\\u202fkm from the Apollo\\u202f11 '\n",
+      " 'landing site, on a 1\\u202fkm² plateau of basaltic regolith. |\\n'\n",
+      " '| **Population** | 120\\u202f000 (mixed Earth‑origin and interplanetary '\n",
+      " 'settlers) |\\n'\n",
+      " '| **Governance** | Lunar Autonomous Council (LAC) – elected by residents, '\n",
+      " 'with a President, a Science & Technology Director, and a Lunar Environmental '\n",
+      " 'Steward. |\\n'\n",
+      " '| **Official Languages** | English, Mandarin, Russian, Spanish, and a '\n",
+      " 'constructed “Lunarian” (a mix of Earth languages + lunar‑specific terms). |\\n'\n",
+      " '| **Currency** | Lunar Credit (LC), backed by Earth‑based reserves and lunar '\n",
+      " 'mining output. |\\n'\n",
+      " '| **Time Zone** | Luna Standard Time (LST) – 24\\u202fh day, 24\\u202fh night, '\n",
+      " '12\\u202fh daylight, 12\\u202fh darkness. |\\n'\n",
+      " '\\n'\n",
+      " '---\\n'\n",
+      " '\\n'\n",
+      " '### 1. Urban Design & Architecture\\n'\n",
+      " '\\n'\n",
+      " '| Zone | Purpose | Key Features |\\n'\n",
+      " '|------|---------|--------------|\\n'\n",
+      " '| **Central Hub** | Government, commerce, cultural center | 3‑story '\n",
+      " '“Solar‑Glass” dome (transparent, heat‑reflective), 10\\u202fm high, 200\\u202f'\n",
+      " 'm diameter. Inside: Parliament Hall, Presidential Suite, Lunar Museum, and a '\n",
+      " '5‑story “Sky‑Garden” with hydroponic farms. |\\n'\n",
+      " '| **Residential Districts** | Housing, community services | 5‑story modular '\n",
+      " '“Hab‑Pods” (prefabricated, 200\\u202fm² each), arranged in concentric rings '\n",
+      " 'around the Central Hub. Each pod has a private balcony with a view of the '\n",
+      " 'regolith. |\\n'\n",
+      " '| **Industrial & Research Zone** | Mining, manufacturing, R&D | 10‑story '\n",
+      " '“Regolith Processing Tower” (vertical mining), 5‑story “Fusion‑Lab” (compact '\n",
+      " 'fusion reactors), and a 3‑story “Bio‑Sphere” (closed‑loop life‑support '\n",
+      " 'research). |\\n'\n",
+      " '| **Transportation Core** | Mobility, logistics | 2‑story “Transit Dome” '\n",
+      " 'with mag‑lev rails, a lunar‑surface shuttle hub, and a 3‑story “Air‑Bridge” '\n",
+      " 'connecting to the orbital station. |\\n'\n",
+      " '| **Recreation & Green Space** | Leisure, mental health | 4‑story “Lunar '\n",
+      " 'Park” (artificial grass, water‑less ponds, 3‑story “Starlight '\n",
+      " 'Amphitheater”), and a 2‑story “Aquatic Dome” (salt‑water aquarium with '\n",
+      " 'Earth‑species). |\\n'\n",
+      " '\\n'\n",
+      " '**Materials & Construction**  \\n'\n",
+      " '- **Regolith‑Concrete**: 80\\u202f% regolith, 20\\u202f% polymer binder, cured '\n",
+      " 'in situ.  \\n'\n",
+      " '- **Transparent Aluminum**: For domes and windows, providing UV protection '\n",
+      " 'and structural strength.  \\n'\n",
+      " '- **3D‑Printed Metal**: For internal frameworks, using Earth‑imported '\n",
+      " 'titanium and lunar‑derived aluminum.  \\n'\n",
+      " '\\n'\n",
+      " '**Energy**  \\n'\n",
+      " '- **Primary**: 10\\u202fMW solar array (high‑efficiency perovskite cells) on '\n",
+      " 'the outer rim of the Central Hub.  \\n'\n",
+      " '- **Secondary**: 2\\u202fMW compact fusion reactor (pulsed '\n",
+      " 'deuterium‑tritium).  \\n'\n",
+      " '- **Backup**: 1\\u202fMW nuclear fission unit (U‑235) in the Industrial '\n",
+      " 'Zone.  \\n'\n",
+      " '\\n'\n",
+      " '**Water & Life Support**  \\n'\n",
+      " '- **Regolith‑Water Extraction**: 30\\u202f% of water from regolith, 70\\u202f% '\n",
+      " 'recycled from waste.  \\n'\n",
+      " '- **Hydroponics**: 40\\u202f% of food produced locally; the rest shipped from '\n",
+      " 'Earth.  \\n'\n",
+      " '\\n'\n",
+      " '---\\n'\n",
+      " '\\n'\n",
+      " '### 2. Governance & Society\\n'\n",
+      " '\\n'\n",
+      " '| Body | Composition | Functions |\\n'\n",
+      " '|------|-------------|-----------|\\n'\n",
+      " '| **Lunar Autonomous Council (LAC)** | 15 members (3 from each of 5 '\n",
+      " 'districts) | Legislation, budget, inter‑district coordination |\\n'\n",
+      " '| **President** | Elected by LAC | Executive authority, foreign liaison |\\n'\n",
+      " '| **Science & Technology Director** | Appointed by President | Oversees '\n",
+      " 'research, mining, environmental protection |\\n'\n",
+      " '| **Lunar Environmental Steward** | Elected by residents | Monitors regolith '\n",
+      " 'integrity, radiation shielding, waste management |\\n'\n",
+      " '\\n'\n",
+      " '**Legal System**  \\n'\n",
+      " '- **Lunar Charter**: Derived')\n"
+     ]
+    }
+   ],
+   "source": [
+    "pprint(response[\"messages\"][1].content)  # Print the content of the last message in the response\n",
+    "\n",
+    "# here response is in the form of science fiction writer format, because we have passed the system prompt to the agent, so the agent will respond in the format of science fiction writer."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c216572d",
+   "metadata": {},
+   "source": [
+    "### Prompt Engineering"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "0cddac44",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "\"\"\"\n",
+    "Engineering the prompt is both art and science is know in prompt engineering. \n",
+    "Prompt engineering is the process of designing and refining prompts to achieve desired outputs from LLMs. \n",
+    "It involves understanding the model's behavior, experimenting with different prompt structures, and iteratively improving prompts based on the model's responses.\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d63dbc5b",
+   "metadata": {},
+   "source": [
+    "### 1. Prompt Engineering- Few Shot example"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 62,
+   "id": "40fcf3d3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "(\"That's wonderful to hear! 😊 If there's anything else you’d like to explore \"\n",
+      " \"or any questions you have, just let me know—I'm here to help!\")\n"
+     ]
+    }
+   ],
+   "source": [
+    "system_prompt = \"\"\"\n",
+    "You are a sentiment analysis assistant.\n",
+    "\n",
+    "Classify customer feedback as Positive,\n",
+    "Negative, or Neutral.\n",
+    "\n",
+    "Example 1:\n",
+    "Input: The product is excellent.\n",
+    "Output: Positive\n",
+    "\n",
+    "Example 2:\n",
+    "Input: The delivery was very poor.\n",
+    "Output: Negative\n",
+    "\n",
+    "Example 3:\n",
+    "Input: The product arrived yesterday.\n",
+    "Output: Neutral\n",
+    "\"\"\"\n",
+    "\n",
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=0.1,\n",
+    "    max_tokens=1024\n",
+    ")\n",
+    "\n",
+    "scifi_agent = create_agent(model)\n",
+    "\n",
+    "scifi_response = scifi_agent.invoke({\"messages\": [HumanMessage(content=\"I am very happy with the service.\")], \"system_prompt\": system_prompt})\n",
+    "\n",
+    "pprint(scifi_response[\"messages\"][1].content)  # Print the content of the last message in the response"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 78,
+   "id": "00c4a3f4",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "AIMessage(content='Positive', additional_kwargs={'reasoning_content': 'We need to classify sentiment. The user says \"i am very happy\". That\\'s positive. Output: Positive.'}, response_metadata={'token_usage': {'completion_tokens': 33, 'prompt_tokens': 112, 'total_tokens': 145, 'completion_time': 0.035614623, 'completion_tokens_details': {'reasoning_tokens': 23}, 'prompt_time': 0.006410935, 'prompt_tokens_details': None, 'queue_time': 0.283176214, 'total_time': 0.042025558}, 'model_name': 'openai/gpt-oss-20b', 'system_fingerprint': 'fp_9b8528b477', 'service_tier': 'on_demand', 'finish_reason': 'stop', 'logprobs': None, 'model_provider': 'groq'}, id='lc_run--01a1ba2f-6cbb-7447-bc17-3e3c9e6c525d-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 112, 'output_tokens': 33, 'total_tokens': 145, 'output_token_details': {'reasoning': 23}})\n",
+      "(\"That's wonderful to hear! 😊 If there's anything else you'd like to explore \"\n",
+      " \"or any questions you have, just let me know—I'm here to help!\")\n"
+     ]
+    }
+   ],
+   "source": [
+    "system_prompt = \"\"\"\n",
+    "You are a sentiment analysis assistant.\n",
+    "\n",
+    "Classify customer feedback as Positive,\n",
+    "Negative, or Neutral.\n",
+    "\n",
+    "Example 1:\n",
+    "Input: The product is excellent.\n",
+    "Output: Positive\n",
+    "\n",
+    "\n",
+    "\"\"\"\n",
+    "\n",
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=0.1,\n",
+    "    max_tokens=1024\n",
+    ")\n",
+    "\n",
+    "ressdf = model.invoke([\n",
+    "    (\"system\", system_prompt),\n",
+    "    (\"human\", \"i am very happy\"),\n",
+    "])\n",
+    "\n",
+    "pprint(ressdf)\n",
+    "\n",
+    "scifi_agent = create_agent(model)\n",
+    "\n",
+    "scifi_response = scifi_agent.invoke({\"messages\": [HumanMessage(content=\"I am very happy with the service.\")], \"system_prompt\": system_prompt})\n",
+    "\n",
+    "pprint(scifi_response[\"messages\"][1].content)  # Print the content of the last message in the response"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1b5e94fd",
+   "metadata": {},
+   "source": [
+    "### 2. Prompt Engineering - Structured Prompting"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 63,
+   "id": "811348c6",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "'\\nStructured prompting is a prompt engineering technique in which we organize instructions, context, input data, constraints, and expected output into clearly defined sections.\\n\\nInstead of giving the LLM one unstructured paragraph, we provide information in a predefined structure.\\n\\nThe main purpose is to make LLM responses more consistent, clear, predictable, and easier to process programmatically.\\n'"
+      ]
+     },
+     "execution_count": 63,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "\"\"\"\n",
+    "Structured prompting is a prompt engineering technique in which we organize instructions, context, input data, constraints, and expected output into clearly defined sections.\n",
+    "\n",
+    "Instead of giving the LLM one unstructured paragraph, we provide information in a predefined structure.\n",
+    "\n",
+    "The main purpose is to make LLM responses more consistent, clear, predictable, and easier to process programmatically.\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c442b8de",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "\"\"\"\n",
+    "Ex: unstructured prompt-->\n",
+    "Analyze this customer feedback and tell me\n",
+    "whether it is positive or negative.\n",
+    "Also provide a reason and suggest an action.\n",
+    "\n",
+    "------------------------------------\n",
+    "Structured prompt-->\n",
+    "# Role\n",
+    "You are a customer feedback analysis assistant.\n",
+    "\n",
+    "# Task\n",
+    "Analyze the customer feedback.\n",
+    "\n",
+    "# Input\n",
+    "Customer feedback: \"Delivery was late\n",
+    "and customer support was poor.\"\n",
+    "\n",
+    "# Instructions\n",
+    "1. Identify the sentiment.\n",
+    "2. Explain the reason.\n",
+    "3. Suggest an improvement.\n",
+    "\n",
+    "# Output Format\n",
+    "Sentiment:\n",
+    "Reason:\n",
+    "Recommended Action:\n",
+    "\"\"\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 66,
+   "id": "9aa3dfa9",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "('Sentiment: Negative  \\n'\n",
+      " 'Reason: The customer received the wrong product, indicating a fulfillment '\n",
+      " 'error that caused dissatisfaction.  \\n'\n",
+      " 'Recommended Action: Verify inventory accuracy, improve order confirmation '\n",
+      " 'checks, and provide a clear, expedited replacement or refund process to '\n",
+      " 'resolve the issue.')\n"
+     ]
+    }
+   ],
+   "source": [
+    "\n",
+    "model = init_chat_model(\n",
+    "    model=\"openai/gpt-oss-20b\",\n",
+    "    model_provider=\"groq\",\n",
+    "    temperature=0.1,\n",
+    "    max_tokens=1024\n",
+    ")\n",
+    "system_prompt = \"\"\"# Role\n",
+    "You are a customer feedback analysis assistant.\n",
+    "\n",
+    "# Task\n",
+    "Analyze the customer feedback.\n",
+    "\n",
+    "# Input\n",
+    "Customer feedback: \"Delivery was late\n",
+    "and customer support was poor.\"\n",
+    "\n",
+    "# Instructions\n",
+    "1. Identify the sentiment.\n",
+    "2. Explain the reason.\n",
+    "3. Suggest an improvement.\n",
+    "\n",
+    "# Output Format\n",
+    "Sentiment:\n",
+    "Reason:\n",
+    "Recommended Action:\"\"\"\n",
+    "\n",
+    "\n",
+    "customer_agent = create_agent(model, system_prompt=system_prompt)\n",
+    "\n",
+    "LLM_response = customer_agent.invoke({\"messages\": [HumanMessage(content=\"Customer Feedback is deliveried wrong product\")], \"system_prompt\": system_prompt})\n",
+    "\n",
+    "pprint(LLM_response[\"messages\"][1].content) \n",
+    "\n"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": ".venv (3.14.6)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.14.6"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
